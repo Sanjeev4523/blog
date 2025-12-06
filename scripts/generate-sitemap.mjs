@@ -2,9 +2,9 @@ import { writeFileSync } from 'fs'
 import globby from 'globby'
 import prettier from 'prettier'
 import siteMetadata from '../data/siteMetadata.js'
-import { allBlogs } from '../.contentlayer/generated/index.mjs'
 
 async function generate() {
+  const { allBlogs } = await import('../.contentlayer/generated/index.mjs')
   const prettierConfig = await prettier.resolveConfig('./.prettierrc.js')
   const contentPages = allBlogs
     .map((x) => `/${x._raw.flattenedPath}`)

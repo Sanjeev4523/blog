@@ -3,10 +3,9 @@ import path from 'path'
 import GithubSlugger from 'github-slugger'
 import { escape } from './htmlEscaper.mjs'
 import siteMetadata from '../data/siteMetadata.js'
-import { allBlogs } from '../.contentlayer/generated/index.mjs'
 
 // TODO: refactor into contentlayer once compute over all docs is enabled
-export async function getAllTags() {
+export async function getAllTags(allBlogs) {
   const tagCount = {}
   // Iterate through each post, putting all found tags into `tags`
   allBlogs.forEach((file) => {
@@ -54,6 +53,7 @@ const generateRss = (posts, page = 'feed.xml') => `
 `
 
 async function generate() {
+  const { allBlogs } = await import('../.contentlayer/generated/index.mjs')
   // RSS for blog post
   if (allBlogs.length > 0) {
     const rss = generateRss(allBlogs)
@@ -63,7 +63,7 @@ async function generate() {
   // RSS for tags
   // TODO: use AllTags from contentlayer when computed docs is ready
   if (allBlogs.length > 0) {
-    const tags = await getAllTags()
+    const tags = await getAllTags(allBlogs)
     for (const tag of Object.keys(tags)) {
       const filteredPosts = allBlogs.filter(
         (post) => post.draft !== true && post.tags.map((t) => GithubSlugger.slug(t)).includes(tag)
